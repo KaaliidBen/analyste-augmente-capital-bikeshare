@@ -1,0 +1,50 @@
+{
+  "demande": "Calcule les moyennes de cnt dans le CSV en regroupant les heures observées par workingday (0 et 1).",
+  "modele": "qwen2.5:1.5b",
+  "premier_parcours": {
+    "messages": [
+      {
+        "role": "human",
+        "texte": "Calcule les moyennes de cnt dans le CSV en regroupant les heures observées par workingday (0 et 1)."
+      },
+      {
+        "role": "ai",
+        "texte": "**Locations moyennes par heure observée selon `workingday`**\n\n| Groupe | Valeur |\n| --- | ---: |\n| Jour non ouvré (0) | 181,41 |\n| Jour ouvré (1) | 193,21 |"
+      }
+    ],
+    "destination": "analyse",
+    "justification": "Calculer des moyennes relève de l'analyse.",
+    "appels_outils": [
+      {
+        "outil": "statistiques",
+        "arguments": {
+          "colonne": "cnt",
+          "groupe_par": "workingday"
+        },
+        "resultat": [
+          {
+            "type": "text",
+            "text": "mean(cnt) par workingday\n0 = 181.40533188248097\n1 = 193.20775389801938",
+            "id": "lc_489854e3-7af9-4bf4-a7af-019684724fb8"
+          }
+        ]
+      }
+    ],
+    "recommandation": null,
+    "code": "",
+    "journal": [],
+    "titres_figures": []
+  },
+  "verification_independante": {
+    "0": {
+      "locations": 1000269,
+      "heures": 5514,
+      "moyenne": 181.40533188248097
+    },
+    "1": {
+      "locations": 2292410,
+      "heures": 11865,
+      "moyenne": 193.20775389801938
+    }
+  }
+}
