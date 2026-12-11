@@ -86,6 +86,11 @@ Les scénarios utilisent le modèle local et produisent des traces réelles dans
 
 `pipeline` renvoie les figures et le journal des essais. La préparation des agrégats est effectuée en Pandas. L’exécuteur accepte une liste bornée d’appels Plotly Express et vérifie leur conformité au plan validé.
 
+## Livrables
+
+- [Rapport de trois pages](rapport.pdf)
+- [Traces des scénarios S1 à S5 et exports HTML](scenarios/README.md)
+
 ## Structure du dépôt
 
 ```
