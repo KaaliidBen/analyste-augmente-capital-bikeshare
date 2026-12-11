@@ -1,8 +1,12 @@
 import os
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
+
+import httpx
+from openai import APIStatusError, RateLimitError
 
 from src.graph import Route, construire_graphe
+from src.sortie import structurer
 
 QUESTIONS = [
     ("Que signifie workingday selon le dictionnaire des données ?", "documentation"),
@@ -39,9 +43,31 @@ class TestRouteur(unittest.IsolatedAsyncioTestCase):
         with patch("src.graph.structurer", side_effect=decisions):
             await self.verifier_branches(await construire_graphe(llm=object()))
 
-    @unittest.skipUnless(os.getenv("TEST_ROUTEUR_OLLAMA") == "1", "Test avec Ollama à activer explicitement.")
-    async def test_questions_avec_ollama(self):
+    @unittest.skipUnless(
+        os.getenv("TEST_ROUTEUR_LLM", os.getenv("TEST_ROUTEUR_OLLAMA")) == "1",
+        "Test avec le modèle configuré à activer explicitement.",
+    )
+    async def test_questions_avec_llm(self):
         await self.verifier_branches(await construire_graphe())
+
+    def test_refus_api_donne_un_message_sans_relancer_le_modele(self):
+        requete = httpx.Request("POST", "https://api.example.test/v1/chat/completions")
+        for statut, classe_erreur, exception_attendue in (
+            (402, APIStatusError, RuntimeError),
+            (429, RateLimitError, RateLimitError),
+        ):
+            with self.subTest(statut=statut):
+                reponse = httpx.Response(statut, request=requete)
+                llm = Mock()
+                llm.with_structured_output.return_value.invoke.side_effect = classe_erreur(
+                    "Appel refusé", response=reponse, body=None
+                )
+                with self.assertRaises(exception_attendue) as levee:
+                    structurer(llm, Route, "Que signifie workingday ?")
+                if statut == 402:
+                    self.assertIn("HTTP 402", str(levee.exception))
+                llm.with_structured_output.return_value.invoke.assert_called_once()
+                llm.invoke.assert_not_called()
 
     async def test_un_calcul_explicite_corrige_une_sortie_incoherente(self):
         decision = Route(destination="documentation", raisonnement="La demande exige un calcul dans le CSV.")

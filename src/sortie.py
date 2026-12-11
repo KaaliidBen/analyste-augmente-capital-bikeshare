@@ -8,6 +8,7 @@ et valide toujours le résultat avec Pydantic.
 import json
 import re
 
+from openai import APIStatusError
 from pydantic import BaseModel
 
 
@@ -51,6 +52,15 @@ def structurer(llm, modele: type[BaseModel], consigne: str, essais: int = 3) -> 
                                    f"avec de vraies valeurs : {_forme(modele)}").content
                 args = {}
             return modele.model_validate(_deballer(args, texte))
+        except APIStatusError as erreur:
+            if erreur.status_code == 402:
+                raise RuntimeError(
+                    "L'API du modèle a refusé la requête (HTTP 402). "
+                    "Vérifiez le plan associé à la clé API."
+                ) from erreur
+            if erreur.status_code in (401, 403, 429):
+                raise
+            derniere_erreur = erreur
         except Exception as e:  # noqa: BLE001
             derniere_erreur = e
     raise ValueError(f"Pas de {modele.__name__} valide après {essais} essais "

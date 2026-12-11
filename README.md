@@ -59,7 +59,9 @@ python -m venv .venv
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Démarrer Ollama et installer le modèle `qwen2.5:7b` avec `ollama pull qwen2.5:7b` si nécessaire. `.env` sélectionne le modèle et les chemins des données. Suivre ensuite les [instructions pour le CSV et le corpus](data/README.md).
+Par défaut, le projet utilise Qwen 3.8 27B via Groq. Créez une [clé Groq](https://console.groq.com/keys) et renseignez `LLM_API_KEY` dans votre fichier `.env`. Chaque utilisateur utilise sa propre clé. Le [guide technique](docs/06_guide_technique.md#modèle) décrit les quotas et la configuration pour Ollama.
+
+Suivez ensuite les [instructions pour le CSV et le corpus](data/README.md).
 
 ```powershell
 .\.venv\Scripts\python.exe src\check_setup.py
@@ -76,7 +78,7 @@ Dans Streamlit, poser une question. Pour un tableau de bord, vérifier les figur
 .\.venv\Scripts\python.exe src\demonstration.py S1 S2 S3 S4 S5
 ```
 
-Les scénarios utilisent le modèle local et produisent des traces réelles dans [scenarios/](scenarios/). Le test du routeur avec le modèle s’active en posant `$env:TEST_ROUTEUR_OLLAMA = "1"` avant les tests. Les vérifications de recherche documentaire utilisent l’index construit par `src/rag.py`.
+Le script rejoue les scénarios avec le modèle configuré et écrit les résultats dans [scenarios/](scenarios/). Les traces livrées ont été enregistrées avec Ollama sur `qwen2.5:1.5b`. Pour activer le test du routeur avec le fournisseur configuré, exécutez `$env:TEST_ROUTEUR_LLM = "1"` avant les tests. Les vérifications documentaires utilisent l’index construit par `src/rag.py`.
 
 ### Pipeline DataViz seul
 
@@ -101,7 +103,7 @@ mini-projet-analyste-augmente/
 ├── src/
 │   ├── llm.py                accès au LLM (fourni)
 │   ├── check_setup.py        vérification de l'installation (fourni)
-│   ├── sortie.py             sortie structurée robuste (fourni)
+│   ├── sortie.py             sortie structurée et erreurs du fournisseur
 │   ├── mcp_server.py         serveur MCP (données et documentation)
 │   ├── rag.py                indexation et recherche documentaire
 │   ├── viz_pipeline.py       pipeline de visualisation
@@ -126,6 +128,6 @@ mini-projet-analyste-augmente/
 ## Règles essentielles
 
 - Travail **individuel**.
-- Modèle local (Ollama) ou API avec votre compte personnel : **activez un plafond de dépense**.
+- Vérifiez les quotas de votre compte Groq. Si vous choisissez une offre payante, configurez un plafond de dépense.
 - Le fichier `.env` contient vos clés : **ne le commitez jamais**.
 - Toute boucle est **bornée** (essais, `recursion_limit`, `max_tokens`) ; le code généré n'est **jamais** exécuté sans isolation.

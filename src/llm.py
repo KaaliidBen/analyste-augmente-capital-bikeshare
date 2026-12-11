@@ -16,5 +16,8 @@ def get_llm(temperature: float = 0.0, **kwargs) -> ChatOpenAI:
     model = kwargs.pop("model", None) or os.getenv("LLM_MODEL")
     if not model:
         raise RuntimeError(f"LLM_MODEL est vide : créez {RACINE / '.env'} à partir de .env.example.")
-    return ChatOpenAI(base_url=os.getenv("LLM_BASE_URL"), api_key=os.getenv("LLM_API_KEY", "ollama"),
+    api_key = os.getenv("LLM_API_KEY", "ollama")
+    if not api_key.strip() or api_key == "REMPLACER_PAR_TA_CLE_GROQ":
+        raise RuntimeError("Renseignez LLM_API_KEY dans le fichier .env.")
+    return ChatOpenAI(base_url=os.getenv("LLM_BASE_URL"), api_key=api_key,
                       model=model, temperature=temperature, **kwargs)

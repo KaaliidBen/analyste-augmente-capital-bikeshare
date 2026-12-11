@@ -10,9 +10,10 @@ Travaillez dans un **environnement dédié**, sinon l'installation peut modifier
 conda create -n analyste python=3.11 -y
 conda activate analyste
 python -m pip install -r requirements.txt
-cp .env.example .env
-python src/check_setup.py
+test -f .env || cp .env.example .env
 ```
+
+Renseignez votre clé dans `.env`, puis exécutez `python src/check_setup.py`.
 
 Dans Jupyter ou VS Code, choisissez le noyau **analyste**.
 
@@ -22,8 +23,10 @@ Dans Jupyter ou VS Code, choisissez le noyau **analyste**.
 
 | Option | Configuration dans `.env` | Remarque |
 | --- | --- | --- |
-| Local (Ollama) | `LLM_BASE_URL=http://localhost:11434/v1`, `LLM_MODEL=qwen2.5:7b` | lancer `ollama serve` ; un modèle de 7 à 8 milliards de paramètres est nettement plus fiable qu'un modèle de 3 milliards pour les outils et les sorties structurées |
-| API | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` du fournisseur | activer un plafond de dépense |
+| Groq (par défaut) | `LLM_BASE_URL=https://api.groq.com/openai/v1`, `LLM_MODEL=qwen/qwen3.8-27b` | créer une clé dans la [console Groq](https://console.groq.com/keys), puis renseigner `LLM_API_KEY` |
+| Ollama | `LLM_BASE_URL=http://localhost:11434/v1`, `LLM_API_KEY=ollama`, `LLM_MODEL=qwen2.5:7b` | lancer `ollama serve` et installer le modèle avec `ollama pull qwen2.5:7b` |
+
+L’offre gratuite de Groq indique pour Qwen 3.8 27B jusqu’à 30 requêtes et 8 000 jetons par minute, ainsi que 1 000 requêtes et 200 000 jetons par jour. Ces plafonds s’appliquent à l’organisation. Consultez les [quotas Groq](https://console.groq.com/docs/rate-limits) et les limites effectives de votre compte. Une question peut déclencher plusieurs appels au modèle.
 
 ## Versions MCP
 
@@ -46,7 +49,10 @@ def mon_outil(...): ...
 | Le serveur MCP ne trouve pas ses bibliothèques | il est lancé avec un autre Python | lancer le serveur avec `sys.executable` et un chemin absolu |
 | `UnsupportedOperation: fileno` (Windows, dans Jupyter) | la sortie d'erreur du notebook n'est pas un vrai fichier, or le client MCP en a besoin pour lancer le serveur | avant de créer le client : `sys.stderr = open("mcp_stderr.log", "a", encoding="utf-8")` |
 | `APIConnectionError: Connection error` | le LLM ne répond pas | lancer Ollama (`ollama serve`) ou vérifier `LLM_BASE_URL` |
-| `LLM_MODEL est vide` | `.env` absent ou non relu | créer `.env` à la racine du projet, redémarrer le noyau |
+| `LLM_MODEL est vide` | `.env` absent ou non relu | créer `.env` à la racine du projet, redémarrer Streamlit |
+| HTTP 401 ou 403 | clé refusée ou modèle inaccessible | vérifier la clé et les droits du compte |
+| HTTP 402 | accès API bloqué par le forfait du fournisseur | vérifier le plan associé à la clé |
+| HTTP 429 | limite de requêtes ou de jetons atteinte | consulter les limites du compte et attendre leur renouvellement avant de réessayer |
 | `ValidationError` sur une sortie structurée | le modèle répond dans un mauvais format | utiliser `src/sortie.py` (`structurer`), qui réessaie et valide |
 | Cellule qui ne se termine pas | génération sans fin d'un petit modèle | `max_tokens` et `timeout` sont fixés dans `src/llm.py` ; interrompre et vérifier le modèle |
 | `print` dans le serveur MCP casse le dialogue | stdout est le canal du protocole | ne jamais utiliser `print` dans le serveur ; écrire dans un fichier de log ou sur stderr |

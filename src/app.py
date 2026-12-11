@@ -6,6 +6,7 @@ from uuid import uuid4
 import streamlit as st
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.types import Command
+from openai import RateLimitError
 from plotly.io import from_json
 
 from graph import construire_graphe
@@ -37,6 +38,9 @@ def envoyer(entree):
     try:
         with st.spinner("Traitement de la demande…"):
             resultat = asyncio.run(graphe.ainvoke(entree, config))
+    except RateLimitError:
+        st.error("Limite de l’API atteinte (HTTP 429). Attendez le renouvellement du quota, puis réessayez.")
+        return
     except Exception as erreur:
         st.error(f"{type(erreur).__name__} : {erreur}")
         return

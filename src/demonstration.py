@@ -193,7 +193,7 @@ async def main(noms: list[str], modele: str | None = None) -> int:
 if __name__ == "__main__":
     arguments = argparse.ArgumentParser(description=__doc__)
     arguments.add_argument("scenarios", nargs="*", metavar="S1…S5")
-    arguments.add_argument("--modele", help="Modèle Ollama à utiliser pour cette exécution.")
+    arguments.add_argument("--modele", help="Modèle du fournisseur configuré à utiliser pour cette exécution.")
     options = arguments.parse_args()
     noms = options.scenarios or list(QUESTIONS)
     if inconnus := set(noms).difference(QUESTIONS):

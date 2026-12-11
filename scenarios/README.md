@@ -1,6 +1,6 @@
 # Scénarios de démonstration
 
-Rejouer les scénarios depuis la racine avec `python src/demonstration.py S1 S2 S3 S4 S5`. Ollama doit être lancé et le corpus indexé. Le script écrit pour chaque scénario une trace JSON avec la demande, les étapes réalisées et les résultats enregistrés. Pour S2, le calcul indépendant lit le CSV avec le module standard `csv`.
+Rejouer les scénarios depuis la racine avec `python src/demonstration.py S1 S2 S3 S4 S5`. Le modèle configuré dans `.env` doit être accessible et le corpus indexé. Le script écrit pour chaque scénario une trace JSON avec la demande, les étapes réalisées et les résultats enregistrés. Pour S2, le calcul indépendant lit le CSV avec le module standard `csv`.
 
 | Scénario | Parcours |
 | --- | --- |
@@ -12,4 +12,4 @@ Rejouer les scénarios depuis la racine avec `python src/demonstration.py S1 S2 
 
 Les dashboards produits par les scénarios d’export sont des fichiers HTML autonomes.
 
-Sur une machine avec 8 Go de RAM, les scénarios peuvent aussi être rejoués avec `python src/demonstration.py --modele qwen2.5:1.5b S1 S2 S3 S4 S5`. Chaque trace enregistre le modèle utilisé.
+Les traces livrées ont été enregistrées avec Ollama sur `qwen2.5:1.5b`. Pour les rejouer avec ce modèle, configurez d’abord Ollama dans `.env`, puis utilisez `python src/demonstration.py --modele qwen2.5:1.5b S1 S2 S3 S4 S5`. Chaque trace enregistre le modèle utilisé.
